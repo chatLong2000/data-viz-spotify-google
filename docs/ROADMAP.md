@@ -12,19 +12,19 @@ Chaque étape donne un commit.
 - Maquettes : variantes comparées pour chaque vue ([maquettes/index.html](maquettes/index.html))
 - Pipeline : lecture des exports Spotify et Timeline (`scripts/nocturne_data/`)
 - Pipeline : jointure des écoutes avec les segments Timeline et heure locale (`join.py`)
+- Pipeline : lieux sur une grille, domicile et travail floutés (`privacy.py`, `places.py`)
 
 ## À faire
 
-1. Pipeline : lieux et zones sensibles
-2. Pipeline : trajets et voyages
-3. Pipeline : export et audit de confidentialité
-4. App : socle et décodage
-5. App : en-tête
-6. App : carte
-7. App : horloge, petits multiples, artistes
-8. App : frise, replay, voyages
-9. Documentation
-10. Tests de bout en bout
+1. Pipeline : trajets et voyages
+2. Pipeline : export et audit de confidentialité
+3. App : socle et décodage
+4. App : en-tête
+5. App : carte
+6. App : horloge, petits multiples, artistes
+7. App : frise, replay, voyages
+8. Documentation
+9. Tests de bout en bout
 
 ## Règles
 
