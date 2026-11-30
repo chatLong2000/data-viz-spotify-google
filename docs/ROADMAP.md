@@ -11,20 +11,20 @@ Chaque étape donne un commit.
 - Cadrage : question, tâches, données ([CADRAGE.md](CADRAGE.md))
 - Maquettes : variantes comparées pour chaque vue ([maquettes/index.html](maquettes/index.html))
 - Pipeline : lecture des exports Spotify et Timeline (`scripts/nocturne_data/`)
+- Pipeline : jointure des écoutes avec les segments Timeline et heure locale (`join.py`)
 
 ## À faire
 
-1. Pipeline : jointure écoutes et positions
-2. Pipeline : lieux et zones sensibles
-3. Pipeline : trajets et voyages
-4. Pipeline : export et audit de confidentialité
-5. App : socle et décodage
-6. App : en-tête
-7. App : carte
-8. App : horloge, petits multiples, artistes
-9. App : frise, replay, voyages
-10. Documentation
-11. Tests de bout en bout
+1. Pipeline : lieux et zones sensibles
+2. Pipeline : trajets et voyages
+3. Pipeline : export et audit de confidentialité
+4. App : socle et décodage
+5. App : en-tête
+6. App : carte
+7. App : horloge, petits multiples, artistes
+8. App : frise, replay, voyages
+9. Documentation
+10. Tests de bout en bout
 
 ## Règles
 
