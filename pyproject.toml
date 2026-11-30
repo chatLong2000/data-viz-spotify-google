@@ -1,8 +1,10 @@
 [project]
-name = "nocturne-notebooks"
+name = "nocturne"
 version = "0.0.0"
-requires-python = ">=3.11"
+requires-python = ">=3.12"
 dependencies = [
+    "numpy>=2.5.3",
+    "pandas>=3.0.6",
     "polars>=2.1.0",
 ]
 
@@ -14,4 +16,12 @@ dev = [
     "altair>=6.3.0",
     "marimo>=0.25.2",
     "polars>=2.1.0",
+    "pytest>=9.1.1",
+    "pytest-cov>=7.1.0",
+    "ruff>=0.17.6",
 ]
+
+[tool.ruff]
+line-length = 120
+src = ["scripts"]
+extend-exclude = ["projet", "notebooks"]
