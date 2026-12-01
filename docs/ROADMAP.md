@@ -13,18 +13,18 @@ Chaque étape donne un commit.
 - Pipeline : lecture des exports Spotify et Timeline (`scripts/nocturne_data/`)
 - Pipeline : jointure des écoutes avec les segments Timeline et heure locale (`join.py`)
 - Pipeline : lieux sur une grille, domicile et travail floutés (`privacy.py`, `places.py`)
+- Pipeline : trajets colorés par artiste et voyages loin du domicile (`trips.py`, `travel.py`)
 
 ## À faire
 
-1. Pipeline : trajets et voyages
-2. Pipeline : export et audit de confidentialité
-3. App : socle et décodage
-4. App : en-tête
-5. App : carte
-6. App : horloge, petits multiples, artistes
-7. App : frise, replay, voyages
-8. Documentation
-9. Tests de bout en bout
+1. Pipeline : export et audit de confidentialité
+2. App : socle et décodage
+3. App : en-tête
+4. App : carte
+5. App : horloge, petits multiples, artistes
+6. App : frise, replay, voyages
+7. Documentation
+8. Tests de bout en bout
 
 ## Règles
 
