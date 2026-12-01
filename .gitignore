@@ -1,5 +1,5 @@
 # Exports personnels (Spotify, Google Timeline) : jamais dans le dépôt
-data/
+/data/
 
 # Agrégats générés par scripts/build_data.py : ils restent locaux,
 # on ne les publie qu'après `npm run audit`
