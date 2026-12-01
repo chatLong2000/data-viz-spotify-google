@@ -14,20 +14,21 @@ Chaque étape donne un commit.
 - Pipeline : jointure des écoutes avec les segments Timeline et heure locale (`join.py`)
 - Pipeline : lieux sur une grille, domicile et travail floutés (`privacy.py`, `places.py`)
 - Pipeline : trajets colorés par artiste et voyages loin du domicile (`trips.py`, `travel.py`)
+- Pipeline : export compact et audit de confidentialité (`build_data.py`, `audit_privacy.py`)
 
 ## À faire
 
-1. Pipeline : export et audit de confidentialité
-2. App : socle et décodage
-3. App : en-tête
-4. App : carte
-5. App : horloge, petits multiples, artistes
-6. App : frise, replay, voyages
-7. Documentation
-8. Tests de bout en bout
+1. App : socle et décodage
+2. App : en-tête
+3. App : carte
+4. App : horloge, petits multiples, artistes
+5. App : frise, replay, voyages
+6. Documentation
+7. Tests de bout en bout
 
 ## Règles
 
 - Les exports bruts restent dans `data/`, hors du dépôt.
 - Chaque module arrive avec ses tests, sur des données synthétiques.
+- Les coordonnées des tests sont inventées. Un test le vérifie quand `data/` est présent.
 - Pas de vue codée sans maquette.
