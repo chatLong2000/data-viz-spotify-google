@@ -8,9 +8,9 @@ from nocturne_data.timeline import parse_segments
 def _setup(make_spotify, make_visit, make_activity, plays):
     seg = parse_segments(
         [
-            make_visit("2022-07-01T08:00:00+02:00", "2022-07-01T09:00:00+02:00", 46.9, 6.8),
+            make_visit("2022-07-01T08:00:00+02:00", "2022-07-01T09:00:00+02:00", 44.9, 9.8),
             make_activity(
-                "2022-07-01T09:00:00+02:00", "2022-07-01T09:30:00+02:00", "walking", (46.9, 6.8), (47.0, 6.9)
+                "2022-07-01T09:00:00+02:00", "2022-07-01T09:30:00+02:00", "walking", (44.9, 9.8), (45.0, 9.9)
             ),
         ]
     )
@@ -57,9 +57,9 @@ def test_play_outside_any_segment_has_no_context(make_spotify, make_visit, make_
 def test_activity_has_priority_over_overlapping_visit(make_spotify, make_visit, make_activity):
     seg = parse_segments(
         [
-            make_visit("2022-07-01T08:00:00+02:00", "2022-07-01T12:00:00+02:00", 46.9, 6.8),
+            make_visit("2022-07-01T08:00:00+02:00", "2022-07-01T12:00:00+02:00", 44.9, 9.8),
             make_activity(
-                "2022-07-01T09:00:00+02:00", "2022-07-01T09:30:00+02:00", "walking", (46.9, 6.8), (47.0, 6.9)
+                "2022-07-01T09:00:00+02:00", "2022-07-01T09:30:00+02:00", "walking", (44.9, 9.8), (45.0, 9.9)
             ),
         ]
     )

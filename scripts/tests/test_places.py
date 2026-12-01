@@ -4,7 +4,7 @@ from nocturne_data.places import build_places
 from nocturne_data.privacy import Center
 from nocturne_data.timeline import parse_segments
 
-HOME = Center(46.9801, 6.8701, "home")
+HOME = Center(44.9801, 9.8701, "home")
 
 
 def _visits(make_visit, specs):
@@ -16,8 +16,8 @@ def test_groups_nearby_visits_into_one_grid_cell(make_visit):
     visits = _visits(
         make_visit,
         [
-            ("2022-01-01T08:00:00Z", "2022-01-01T10:00:00Z", 47.10001, 6.90001),
-            ("2022-01-02T08:00:00Z", "2022-01-02T09:00:00Z", 47.10050, 6.90050),
+            ("2022-01-01T08:00:00Z", "2022-01-01T10:00:00Z", 45.10001, 9.90001),
+            ("2022-01-02T08:00:00Z", "2022-01-02T09:00:00Z", 45.10050, 9.90050),
         ],
     )
 
@@ -33,9 +33,9 @@ def test_sensitive_visits_are_merged_and_blurred(make_visit):
     visits = _visits(
         make_visit,
         [
-            ("2022-01-01T08:00:00Z", "2022-01-01T10:00:00Z", 46.9801, 6.8701),
-            ("2022-01-02T08:00:00Z", "2022-01-02T09:00:00Z", 46.9820, 6.8730),
-            ("2022-01-03T08:00:00Z", "2022-01-03T09:00:00Z", 47.5, 7.5),
+            ("2022-01-01T08:00:00Z", "2022-01-01T10:00:00Z", 44.9801, 9.8701),
+            ("2022-01-02T08:00:00Z", "2022-01-02T09:00:00Z", 44.9820, 9.8730),
+            ("2022-01-03T08:00:00Z", "2022-01-03T09:00:00Z", 45.5, 10.5),
         ],
     )
 
@@ -45,7 +45,7 @@ def test_sensitive_visits_are_merged_and_blurred(make_visit):
     assert home["visits"] == 2
     assert home["label"] == "Domicile"
     # floutée sur la grille de 0.01°, jamais la coordonnée exacte
-    assert (home["lat"], home["lng"]) == (46.985, 6.875)
+    assert (home["lat"], home["lng"]) == (44.985, 9.875)
     assert visit_place[0] == visit_place[1] != visit_place[2]
 
 
@@ -53,8 +53,8 @@ def test_places_are_ranked_by_hours_and_ids_follow_rank(make_visit):
     visits = _visits(
         make_visit,
         [
-            ("2022-01-01T08:00:00Z", "2022-01-01T09:00:00Z", 47.5, 7.5),
-            ("2022-01-02T08:00:00Z", "2022-01-02T12:00:00Z", 46.5, 6.5),
+            ("2022-01-01T08:00:00Z", "2022-01-01T09:00:00Z", 45.5, 10.5),
+            ("2022-01-02T08:00:00Z", "2022-01-02T12:00:00Z", 44.5, 9.5),
         ],
     )
 
@@ -69,11 +69,11 @@ def test_numbered_labels_when_several_homes(make_visit):
     visits = _visits(
         make_visit,
         [
-            ("2022-01-01T08:00:00Z", "2022-01-01T12:00:00Z", 46.98, 6.87),
-            ("2022-01-02T08:00:00Z", "2022-01-02T09:00:00Z", 46.99, 6.92),
+            ("2022-01-01T08:00:00Z", "2022-01-01T12:00:00Z", 44.98, 9.87),
+            ("2022-01-02T08:00:00Z", "2022-01-02T09:00:00Z", 44.99, 9.92),
         ],
     )
-    centers = [Center(46.98, 6.87, "home"), Center(46.99, 6.92, "home")]
+    centers = [Center(44.98, 9.87, "home"), Center(44.99, 9.92, "home")]
 
     places, _ = build_places(visits, centers)
 
@@ -84,11 +84,11 @@ def test_sensitive_centres_sharing_a_blur_cell_become_one_place(make_visit):
     visits = _visits(
         make_visit,
         [
-            ("2022-01-01T08:00:00Z", "2022-01-01T12:00:00Z", 46.991, 6.931),
-            ("2022-01-02T08:00:00Z", "2022-01-02T09:00:00Z", 46.998, 6.938),
+            ("2022-01-01T08:00:00Z", "2022-01-01T12:00:00Z", 44.991, 9.931),
+            ("2022-01-02T08:00:00Z", "2022-01-02T09:00:00Z", 44.998, 9.938),
         ],
     )
-    centers = [Center(46.991, 6.931, "work"), Center(46.998, 6.938, "work")]
+    centers = [Center(44.991, 9.931, "work"), Center(44.998, 9.938, "work")]
 
     places, visit_place = build_places(visits, centers)
 
@@ -101,8 +101,8 @@ def test_any_visit_in_the_sensitive_block_is_merged_into_the_blurred_place(make_
     visits = _visits(
         make_visit,
         [
-            ("2022-01-01T08:00:00Z", "2022-01-01T10:00:00Z", 46.9801, 6.8701),
-            ("2022-01-02T08:00:00Z", "2022-01-02T09:00:00Z", 46.9715, 6.8615),
+            ("2022-01-01T08:00:00Z", "2022-01-01T10:00:00Z", 44.9801, 9.8701),
+            ("2022-01-02T08:00:00Z", "2022-01-02T09:00:00Z", 44.9715, 9.8615),
         ],
     )
 
@@ -114,13 +114,13 @@ def test_any_visit_in_the_sensitive_block_is_merged_into_the_blurred_place(make_
 
 
 def test_place_whose_exported_grid_point_falls_in_the_block_is_merged(make_visit):
-    # bloc du domicile en longitude : [6.86, 6.89). 6.8901 est dehors en brut,
-    # mais la grille de 0.003° l'accroche à 6.8895 — dedans : il doit être fusionné, pas publié.
+    # bloc du domicile en longitude : [9.86, 9.89). 9.8901 est dehors en brut,
+    # mais la grille de 0.003° l'accroche à 9.8895 — dedans : il doit être fusionné, pas publié.
     visits = _visits(
         make_visit,
         [
-            ("2022-01-01T08:00:00Z", "2022-01-01T10:00:00Z", 46.9801, 6.8701),
-            ("2022-01-02T08:00:00Z", "2022-01-02T09:00:00Z", 46.9801, 6.8901),
+            ("2022-01-01T08:00:00Z", "2022-01-01T10:00:00Z", 44.9801, 9.8701),
+            ("2022-01-02T08:00:00Z", "2022-01-02T09:00:00Z", 44.9801, 9.8901),
         ],
     )
 
