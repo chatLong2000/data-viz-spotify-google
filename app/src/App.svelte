@@ -1,9 +1,22 @@
 <script lang="ts">
   import { onMount } from 'svelte'
   import type MapViewType from './lib/components/MapView.svelte'
+  import ArtistList from './lib/components/ArtistList.svelte'
   import Header from './lib/components/Header.svelte'
+  import ModeChart from './lib/components/ModeChart.svelte'
   import Tooltip from './lib/components/Tooltip.svelte'
-  import { filterIndices, kpis, placeStats, tripsInRange, type PlaceStat } from './lib/data/aggregate'
+  import Vinyl from './lib/components/Vinyl.svelte'
+  import {
+    artistTotals,
+    clockMatrix,
+    contextStats,
+    filterIndices,
+    kpis,
+    placeStats,
+    topArtists,
+    tripsInRange,
+    type PlaceStat,
+  } from './lib/data/aggregate'
   import { loadDataset } from './lib/data/decode'
   import type { Dataset, Trip } from './lib/data/types'
   import { filterChips, periodLabel, placeHoverLines, placeLabel } from './lib/labels'
@@ -17,6 +30,7 @@
   const TRAIL_SECONDS = 25 * 60
   /** pas maximal de l'horloge, pour ne pas sauter après un onglet en arrière-plan */
   const MAX_FRAME_SECONDS = 0.1
+  const TOP_ARTISTS = 10
 
   let ds = $state.raw<Dataset | null>(null)
   let loadError = $state<string | null>(null)
@@ -53,7 +67,11 @@
   // agrégats croisés : chaque vue ignore sa propre facette
   const idx = $derived(ds ? filterIndices(ds.plays, app.filter) : EMPTY)
   const idxPlaces = $derived(ds ? filterIndices(ds.plays, app.filter, 'place') : EMPTY)
+  const idxContexts = $derived(ds ? filterIndices(ds.plays, app.filter, 'context') : EMPTY)
   const summary = $derived(ds ? kpis(ds.plays, idx) : null)
+  const clockData = $derived(ds ? clockMatrix(ds.plays, idx) : null)
+  const contexts = $derived(ds ? contextStats(ds.plays, idxContexts) : [])
+  const top = $derived(ds ? topArtists(artistTotals(ds.plays, idx, ds.meta.artists.length), TOP_ARTISTS) : [])
   const stats = $derived(ds ? placeStats(ds.plays, idxPlaces) : new Map<number, PlaceStat>())
   const trips = $derived(ds ? tripsInRange(ds.trips, app.filter) : [])
   const period = $derived(ds ? periodLabel(app.range, app.fullRange, ds.firstDayMinute) : '')
@@ -73,12 +91,13 @@
   })
   const colorKey = $derived(app.picked.join(','))
 
+  function hover(title: string | null, lines: string[], x: number, y: number) {
+    app.hover = title ? { title, lines, x, y } : null
+  }
+
   function hoverHalo(halo: Halo | null, x: number, y: number) {
-    if (!halo || !ds) {
-      app.hover = null
-      return
-    }
-    app.hover = { title: placeLabel(halo.place.label, halo.place.id), lines: placeHoverLines(halo.stat, ds.meta.artists), x, y }
+    if (!halo || !ds) return hover(null, [], 0, 0)
+    hover(placeLabel(halo.place.label, halo.place.id), placeHoverLines(halo.stat, ds.meta.artists), x, y)
   }
 
   function onKeydown(event: KeyboardEvent) {
@@ -93,7 +112,7 @@
     <h1>Nocturne</h1>
     <p role="alert">{loadError}</p>
   </main>
-{:else if !ds || !summary}
+{:else if !ds || !summary || !clockData}
   <main class="state" aria-busy="true">
     <h1>Nocturne</h1>
     <p>Chargement de 5 ans d'écoutes et de déplacements…</p>
@@ -134,6 +153,24 @@
         onClearChip={(facet) => app.clearFilter(facet)}
       />
     </section>
+
+    <aside class="rail glass" aria-label="Vues coordonnées">
+      <section>
+        <p class="eyebrow">Rythme</p>
+        <h2 class="section-title">Horloge d'écoute</h2>
+        <Vinyl data={clockData} clock={app.clock} caption={app.isReplay ? 'replay' : 'journée type'} onScrub={(s) => (app.clock = s)} onHover={hover} />
+      </section>
+      <section>
+        <p class="eyebrow">Contextes</p>
+        <h2 class="section-title">En mouvement ou à l'arrêt ?</h2>
+        <ModeChart stats={contexts} modes={ds.meta.modes} selected={app.context} onSelect={(c) => app.toggleContext(c)} />
+      </section>
+      <section>
+        <p class="eyebrow">Artistes</p>
+        <h2 class="section-title">Les plus écoutés ici</h2>
+        <ArtistList {top} names={ds.meta.artists} picked={app.picked} onToggle={(a) => app.toggleArtist(a)} />
+      </section>
+    </aside>
   </main>
 
   {#if app.hover}
@@ -185,5 +222,28 @@
     padding: 8px 8px 24px;
     pointer-events: auto;
     background: radial-gradient(120% 120% at 0% 0%, rgba(7, 8, 15, 0.85), rgba(7, 8, 15, 0) 70%);
+  }
+
+  .rail {
+    grid-column: 2;
+    grid-row: 1 / 3;
+    display: grid;
+    align-content: start;
+    overflow-y: auto;
+    padding: 6px 18px;
+    pointer-events: auto;
+    scrollbar-width: thin;
+    scrollbar-color: var(--ink-4) transparent;
+  }
+
+  .rail section {
+    display: grid;
+    gap: 8px;
+    padding: 16px 0;
+    border-bottom: 1px solid var(--hairline);
+  }
+
+  .rail section:last-child {
+    border-bottom: 0;
   }
 </style>

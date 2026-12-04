@@ -12,6 +12,7 @@ import {
   nightDayColor,
   nightDayRgb,
   parseRgb,
+  pickedOutside,
   togglePicked,
 } from './palette'
 
@@ -29,6 +30,11 @@ describe('artist colours', () => {
     expect(removed).toEqual([5, null, 9])
     expect(togglePicked(removed, 2)).toEqual([5, 2, 9])
     expect(togglePicked([5, 7, 9], 2)).toEqual([5, 7, 9])
+  })
+
+  test('pickedOutside lists followed artists missing from the ranking, with their slot', () => {
+    expect(pickedOutside([5, null, 9], [{ artist: 5 }])).toEqual([{ artist: 9, slot: 2 }])
+    expect(pickedOutside([null, null, null], [])).toEqual([])
   })
 
   test('toggle returns a new array and leaves the original untouched', () => {

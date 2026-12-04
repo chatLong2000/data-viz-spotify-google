@@ -89,6 +89,11 @@ export function artistColor(artist: number, picked: Picked): string {
   return slot >= 0 ? SLOT_COLORS[slot] : OTHER_COLOR
 }
 
+/** Artistes suivis absents du classement affiché, avec leur emplacement de couleur. */
+export function pickedOutside(picked: Picked, top: { artist: number }[]): { artist: number; slot: number }[] {
+  return picked.flatMap((artist, slot) => (artist !== null && !top.some((t) => t.artist === artist) ? [{ artist, slot }] : []))
+}
+
 /** Liste des choix mise à jour sans repeindre les survivants (la couleur suit l'entité). */
 export function togglePicked(picked: Picked, artist: number): (number | null)[] {
   const slot = picked.indexOf(artist)
