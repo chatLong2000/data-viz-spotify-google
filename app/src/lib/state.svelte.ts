@@ -1,15 +1,33 @@
 /** État d'interface partagé (runes Svelte 5). Les agrégats sont dérivés, jamais stockés. */
 
 import type { Filter } from './data/aggregate'
+import { SECONDS_PER_DAY } from './data/time'
 import type { Range } from './data/types'
 import type { ChipFacet } from './labels'
+import type { Bbox } from './viz/bounds'
 import { togglePicked } from './viz/palette'
 
 /** Lentille de couleur : artiste dominant ou heure (nuit ↔ jour). */
 export type Lens = 'artists' | 'daynight'
 
+export interface HoverInfo {
+  x: number
+  y: number
+  title: string
+  lines: string[]
+}
+
+export interface FlyTarget {
+  bbox: Bbox
+  /** incrémenté pour rejouer un même cadrage */
+  seq: number
+}
+
 /** Les trois artistes les plus écoutés sont suivis au départ (meta.artists est trié). */
 const DEFAULT_PICKED = [0, 1, 2]
+/** Une journée défile en 45 s environ à vitesse 1. */
+export const CLOCK_RATE = SECONDS_PER_DAY / 45
+const START_CLOCK = 7.5 * 3600
 
 export class AppState {
   range = $state<Range>({ from: 0, to: 0 })
@@ -18,6 +36,12 @@ export class AppState {
   context = $state<number | null>(null)
   picked = $state<(number | null)[]>(DEFAULT_PICKED)
   lens = $state<Lens>('artists')
+  /** horloge commune : secondes depuis minuit */
+  clock = $state(START_CLOCK)
+  playing = $state(true)
+  speed = $state<number>(1)
+  hover = $state<HoverInfo | null>(null)
+  flyTo = $state<FlyTarget | null>(null)
 
   readonly filter: Filter = $derived({ range: this.range, place: this.place, context: this.context })
   readonly isReplay = $derived(this.range.from === this.range.to)
@@ -55,6 +79,17 @@ export class AppState {
 
   toggleArtist(artist: number): void {
     this.picked = togglePicked(this.picked, artist)
+  }
+
+  /** Avance l'horloge de `realSeconds` secondes réelles, en boucle sur 24 h. */
+  advance(realSeconds: number): void {
+    if (!this.playing) return
+    const next = this.clock + realSeconds * CLOCK_RATE * this.speed
+    this.clock = ((next % SECONDS_PER_DAY) + SECONDS_PER_DAY) % SECONDS_PER_DAY
+  }
+
+  fly(bbox: Bbox): void {
+    this.flyTo = { bbox, seq: (this.flyTo?.seq ?? 0) + 1 }
   }
 }
 

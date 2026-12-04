@@ -4,11 +4,13 @@ import {
   SILENCE_COLOR,
   SLOT_COLORS,
   artistColor,
+  cachedRgb,
   dayness,
   hexToRgb,
   listenColor,
   motionColor,
   nightDayColor,
+  nightDayRgb,
   parseRgb,
   togglePicked,
 } from './palette'
@@ -50,6 +52,20 @@ describe('sequential ramps', () => {
   test('clamp out-of-range values', () => {
     expect(listenColor(-1)).toBe(listenColor(0))
     expect(motionColor(2)).toBe(motionColor(1))
+  })
+})
+
+describe('RGB helpers for the map', () => {
+  test('cachedRgb returns the same tuple for the same colour', () => {
+    expect(cachedRgb('#3987e5')).toEqual([57, 135, 229])
+    expect(cachedRgb('#3987e5')).toBe(cachedRgb('#3987e5'))
+  })
+
+  test('nightDayRgb works by quarter hour and wraps around the day', () => {
+    expect(nightDayRgb(0)).toEqual(parseRgb(nightDayColor(0)))
+    expect(nightDayRgb(12 * 3600 + 899)).toEqual(parseRgb(nightDayColor(12)))
+    expect(nightDayRgb(86_400 + 3600)).toEqual(nightDayRgb(3600))
+    expect(nightDayRgb(-900)).toEqual(nightDayRgb(86_400 - 900))
   })
 })
 

@@ -1,16 +1,34 @@
 <script lang="ts">
   import { onMount } from 'svelte'
+  import type MapViewType from './lib/components/MapView.svelte'
   import Header from './lib/components/Header.svelte'
-  import { filterIndices, kpis } from './lib/data/aggregate'
+  import Tooltip from './lib/components/Tooltip.svelte'
+  import { filterIndices, kpis, placeStats, tripsInRange, type PlaceStat } from './lib/data/aggregate'
   import { loadDataset } from './lib/data/decode'
-  import type { Dataset } from './lib/data/types'
-  import { filterChips, periodLabel } from './lib/labels'
+  import type { Dataset, Trip } from './lib/data/types'
+  import { filterChips, periodLabel, placeHoverLines, placeLabel } from './lib/labels'
   import { app } from './lib/state.svelte'
+  import { homeBounds } from './lib/viz/bounds'
+  import type { Halo } from './lib/viz/layers'
+  import { SILENCE_COLOR, artistColor, cachedRgb, nightDayRgb, type RGB } from './lib/viz/palette'
+
+  const EMPTY = new Uint32Array()
+  /** durée de la traîne des comètes, en secondes du jour */
+  const TRAIL_SECONDS = 25 * 60
+  /** pas maximal de l'horloge, pour ne pas sauter après un onglet en arrière-plan */
+  const MAX_FRAME_SECONDS = 0.1
 
   let ds = $state.raw<Dataset | null>(null)
   let loadError = $state<string | null>(null)
+  // la carte (MapLibre et deck.gl, ~450 ko) se charge en parallèle des données, hors du bundle initial
+  let MapView = $state.raw<typeof MapViewType | null>(null)
+  let mapLoadError = $state(false)
 
   onMount(() => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) app.playing = false
+    import('./lib/components/MapView.svelte')
+      .then((module) => (MapView = module.default))
+      .catch(() => (mapLoadError = true))
     loadDataset()
       .then((data) => {
         app.init(data.dayCount)
@@ -19,15 +37,56 @@
       .catch((error: unknown) => {
         loadError = error instanceof Error ? error.message : 'Erreur inconnue au chargement des données'
       })
+
+    let raf = 0
+    let last = performance.now()
+    const tick = (now: number) => {
+      const dt = Math.min(MAX_FRAME_SECONDS, (now - last) / 1000)
+      last = now
+      if (ds) app.advance(dt)
+      raf = requestAnimationFrame(tick)
+    }
+    raf = requestAnimationFrame(tick)
+    return () => cancelAnimationFrame(raf)
   })
 
-  const idx = $derived(ds ? filterIndices(ds.plays, app.filter) : null)
-  const summary = $derived(ds && idx ? kpis(ds.plays, idx) : null)
+  // agrégats croisés : chaque vue ignore sa propre facette
+  const idx = $derived(ds ? filterIndices(ds.plays, app.filter) : EMPTY)
+  const idxPlaces = $derived(ds ? filterIndices(ds.plays, app.filter, 'place') : EMPTY)
+  const summary = $derived(ds ? kpis(ds.plays, idx) : null)
+  const stats = $derived(ds ? placeStats(ds.plays, idxPlaces) : new Map<number, PlaceStat>())
+  const trips = $derived(ds ? tripsInRange(ds.trips, app.filter) : [])
   const period = $derived(ds ? periodLabel(app.range, app.fullRange, ds.firstDayMinute) : '')
   const chips = $derived(
     ds ? filterChips({ place: app.place, context: app.context, isFullRange: app.isFullRange }, ds.places, ds.meta.modes) : [],
   )
+  const initialBounds = $derived(homeBounds(ds?.places ?? []))
+
+  // couleurs : la couleur suit l'artiste, ou l'heure avec la lentille nuit ↔ jour
+  const SILENCE = cachedRgb(SILENCE_COLOR)
+  const haloColor = $derived((stat: PlaceStat): RGB =>
+    app.lens === 'artists' ? cachedRgb(artistColor(stat.top[0]?.artist ?? -1, app.picked)) : nightDayRgb(stat.meanHour * 3600),
+  )
+  const vertexColor = $derived((trip: Trip, vertex: number, absSec: number): RGB => {
+    if (trip.artist[vertex] < 0) return SILENCE
+    return app.lens === 'artists' ? cachedRgb(artistColor(trip.artist[vertex], app.picked)) : nightDayRgb(absSec)
+  })
+  const colorKey = $derived(app.picked.join(','))
+
+  function hoverHalo(halo: Halo | null, x: number, y: number) {
+    if (!halo || !ds) {
+      app.hover = null
+      return
+    }
+    app.hover = { title: placeLabel(halo.place.label, halo.place.id), lines: placeHoverLines(halo.stat, ds.meta.artists), x, y }
+  }
+
+  function onKeydown(event: KeyboardEvent) {
+    if (event.key === 'Escape') app.hover = null
+  }
 </script>
+
+<svelte:window onkeydown={onKeydown} />
 
 {#if loadError}
   <main class="state">
@@ -40,6 +99,28 @@
     <p>Chargement de 5 ans d'écoutes et de déplacements…</p>
   </main>
 {:else}
+  {#if MapView}
+    <MapView
+      places={ds.places}
+      {stats}
+      {trips}
+      clock={app.clock}
+      trail={TRAIL_SECONDS}
+      replay={app.isReplay}
+      selectedPlace={app.place}
+      {colorKey}
+      lens={app.lens}
+      {haloColor}
+      {vertexColor}
+      flyTo={app.flyTo}
+      {initialBounds}
+      onHover={hoverHalo}
+      onSelect={(id) => app.togglePlace(id)}
+    />
+  {:else if mapLoadError}
+    <p class="map-fallback" role="status">La carte n'a pas pu être chargée. Les autres vues restent utilisables.</p>
+  {/if}
+
   <main class="layout grain">
     <section class="intro" aria-label="Présentation et indicateurs">
       <Header
@@ -54,6 +135,10 @@
       />
     </section>
   </main>
+
+  {#if app.hover}
+    <Tooltip info={app.hover} />
+  {/if}
 {/if}
 
 <style>
@@ -71,6 +156,15 @@
     font-weight: 400;
     font-size: var(--text-hero);
     color: var(--moon);
+  }
+
+  .map-fallback {
+    position: fixed;
+    top: 50%;
+    left: 40%;
+    margin: 0;
+    color: var(--ink-3);
+    font-size: var(--text-sm);
   }
 
   .layout {

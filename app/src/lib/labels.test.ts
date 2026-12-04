@@ -2,7 +2,7 @@ import { describe, expect, test } from 'vitest'
 import { STILL } from './data/aggregate'
 import { FIRST_MINUTE } from './data/fixtures.test-utils'
 import type { Place } from './data/types'
-import { contextLabel, filterChips, formatInt, formatSeconds, percent, periodLabel, placeLabel } from './labels'
+import { contextLabel, filterChips, formatInt, formatSeconds, percent, periodLabel, placeHoverLines, placeLabel } from './labels'
 
 describe('category labels', () => {
   test('contexts fall back to the raw mode, then to a dash', () => {
@@ -40,6 +40,17 @@ describe('periodLabel', () => {
 
   test('a single day is a replay', () => {
     expect(periodLabel({ from: 2, to: 2 }, full, FIRST_MINUTE)).toBe('replay du 5 janv. 2022')
+  })
+})
+
+describe('placeHoverLines', () => {
+  test('totals, mean hour, skips, then the top artists', () => {
+    const stat = { seconds: 7200, plays: 40, skips: 10, meanHour: 21.5, top: [{ artist: 1, seconds: 1800 }] }
+    expect(placeHoverLines(stat, ['A', 'B'])).toEqual([
+      '2,0 h écoutées · 40 écoutes',
+      'heure moyenne 21:30 · 25 % passés',
+      '1. B · 30 min',
+    ])
   })
 })
 

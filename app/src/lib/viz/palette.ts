@@ -52,6 +52,28 @@ export function nightDayColor(hour: number): string {
   return nightDay((dayness(hour) + 1) / 2)
 }
 
+const rgbCache = new Map<string, RGB>()
+
+/** RGB d'une couleur CSS, calculé une seule fois (la carte en redemande à chaque image). */
+export function cachedRgb(color: string): RGB {
+  let value = rgbCache.get(color)
+  if (!value) {
+    value = parseRgb(color)
+    rgbCache.set(color, value)
+  }
+  return value
+}
+
+const QUARTERS_PER_DAY = 96
+const SECONDS_PER_QUARTER = 900
+const NIGHT_DAY_RGB = Array.from({ length: QUARTERS_PER_DAY }, (_, q) => parseRgb(nightDayColor(q / 4)))
+
+/** Couleur nuit ↔ jour d'un instant (secondes depuis minuit), au quart d'heure près. */
+export function nightDayRgb(seconds: number): RGB {
+  const quarter = Math.floor(seconds / SECONDS_PER_QUARTER)
+  return NIGHT_DAY_RGB[((quarter % QUARTERS_PER_DAY) + QUARTERS_PER_DAY) % QUARTERS_PER_DAY]
+}
+
 export function listenColor(t: number): string {
   return listenScale(Math.max(0, Math.min(1, t)))
 }

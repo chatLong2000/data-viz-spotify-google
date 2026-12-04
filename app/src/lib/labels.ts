@@ -1,7 +1,7 @@
 /** Libellés français : catégories du pipeline, nombres, période et filtres actifs. */
 
-import { STILL } from './data/aggregate'
-import { dayToDate, formatDay, formatMonthYear } from './data/time'
+import { STILL, type PlaceStat } from './data/aggregate'
+import { dayToDate, formatClock, formatDay, formatDuration, formatMonthYear } from './data/time'
 import type { Place, Range } from './data/types'
 
 const MODE_LABELS: Record<string, string> = {
@@ -47,6 +47,15 @@ export function periodLabel(range: Range, full: Range, firstDayMinute: number): 
   const to = dayToDate(range.to, firstDayMinute)
   if (range.from === full.from && range.to === full.to) return `${formatMonthYear(from)} – ${formatMonthYear(to)}`
   return `${formatDay(from)} → ${formatDay(to)} (${range.to - range.from + 1} j)`
+}
+
+/** Détail d'un lieu au survol : totaux, heure moyenne, morceaux passés, artistes en tête. */
+export function placeHoverLines(stat: PlaceStat, names: string[]): string[] {
+  return [
+    `${formatDuration(stat.seconds / 3600)} écoutées · ${formatInt(stat.plays)} écoutes`,
+    `heure moyenne ${formatClock(stat.meanHour * 3600)} · ${percent(stat.plays ? stat.skips / stat.plays : 0)} passés`,
+    ...stat.top.map((t, i) => `${i + 1}. ${names[t.artist] ?? '—'} · ${formatDuration(t.seconds / 3600)}`),
+  ]
 }
 
 export type ChipFacet = 'place' | 'context' | 'range'

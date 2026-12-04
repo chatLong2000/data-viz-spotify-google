@@ -1,6 +1,33 @@
 import { describe, expect, test } from 'vitest'
 import { STILL } from './data/aggregate'
-import { AppState } from './state.svelte'
+import { AppState, CLOCK_RATE } from './state.svelte'
+
+describe('AppState clock', () => {
+  test('the clock advances with the speed and wraps around midnight', () => {
+    const state = new AppState()
+    state.clock = 86_000
+    state.speed = 2
+    state.advance(1)
+    expect(state.clock).toBeCloseTo((86_000 + 2 * CLOCK_RATE) % 86_400)
+  })
+
+  test('a paused clock does not move', () => {
+    const state = new AppState()
+    state.playing = false
+    const before = state.clock
+    state.advance(1)
+    expect(state.clock).toBe(before)
+  })
+})
+
+describe('AppState map framing', () => {
+  test('each fly request gets a new sequence number, even for the same box', () => {
+    const state = new AppState()
+    state.fly([0, 0, 1, 1])
+    state.fly([0, 0, 1, 1])
+    expect(state.flyTo).toEqual({ bbox: [0, 0, 1, 1], seq: 2 })
+  })
+})
 
 describe('AppState range', () => {
   test('range is clamped and ordered, reset restores the full period', () => {
