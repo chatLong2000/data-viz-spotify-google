@@ -16,15 +16,15 @@ Chaque étape donne un commit.
 - Pipeline : trajets colorés par artiste et voyages loin du domicile (`trips.py`, `travel.py`)
 - Pipeline : export compact et audit de confidentialité (`build_data.py`, `audit_privacy.py`)
 - App : socle Vite, Svelte et TypeScript, décodage et agrégats (`app/src/lib/data/`)
+- App : en-tête avec indicateurs, lentille de couleur, légende et puces de filtre (`Header.svelte`)
 
 ## À faire
 
-1. App : en-tête
-2. App : carte
-3. App : horloge, petits multiples, artistes
-4. App : frise, replay, voyages
-5. Documentation
-6. Tests de bout en bout
+1. App : carte
+2. App : horloge, petits multiples, artistes
+3. App : frise, replay, voyages
+4. Documentation et panneau Méthode
+5. Tests de bout en bout
 
 ## Règles
 
