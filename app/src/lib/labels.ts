@@ -2,7 +2,7 @@
 
 import { STILL, type PlaceStat } from './data/aggregate'
 import { dayToDate, formatClock, formatDay, formatDuration, formatMonthYear } from './data/time'
-import type { Place, Range } from './data/types'
+import type { MetaFile, Place, Plays, Range } from './data/types'
 
 const MODE_LABELS: Record<string, string> = {
   walk: 'Marche',
@@ -40,6 +40,10 @@ export function formatInt(value: number): string {
   return Math.round(value).toLocaleString('fr-CH')
 }
 
+export function formatDays(days: number): string {
+  return `${days} jour${days > 1 ? 's' : ''}`
+}
+
 /** Période affichée : mois pour la période entière, jours pour un extrait, replay pour un jour. */
 export function periodLabel(range: Range, full: Range, firstDayMinute: number): string {
   const from = dayToDate(range.from, firstDayMinute)
@@ -56,6 +60,28 @@ export function placeHoverLines(stat: PlaceStat, names: string[]): string[] {
     `heure moyenne ${formatClock(stat.meanHour * 3600)} · ${percent(stat.plays ? stat.skips / stat.plays : 0)} passés`,
     ...stat.top.map((t, i) => `${i + 1}. ${names[t.artist] ?? '—'} · ${formatDuration(t.seconds / 3600)}`),
   ]
+}
+
+export type NowInfo =
+  | { kind: 'track'; track: string; artist: string }
+  | { kind: 'silence' }
+  | { kind: 'hour'; artist: string }
+  | { kind: 'none' }
+
+/** Ce que la barre de lecture affiche : le morceau en cours (replay) ou l'artiste de l'heure (journée type). */
+export function describeNow(
+  isReplay: boolean,
+  play: number,
+  hourArtist: number | null,
+  plays: Plays,
+  meta: Pick<MetaFile, 'artists' | 'tracks'>,
+): NowInfo {
+  if (isReplay) {
+    if (play < 0) return { kind: 'silence' }
+    return { kind: 'track', track: meta.tracks[plays.track[play]]?.[0] ?? '—', artist: meta.artists[plays.artist[play]] ?? '—' }
+  }
+  if (hourArtist === null) return { kind: 'none' }
+  return { kind: 'hour', artist: meta.artists[hourArtist] ?? '—' }
 }
 
 export type ChipFacet = 'place' | 'context' | 'range'

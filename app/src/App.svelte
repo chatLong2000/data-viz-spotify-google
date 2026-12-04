@@ -3,8 +3,11 @@
   import type MapViewType from './lib/components/MapView.svelte'
   import ArtistList from './lib/components/ArtistList.svelte'
   import Header from './lib/components/Header.svelte'
+  import Journeys from './lib/components/Journeys.svelte'
   import ModeChart from './lib/components/ModeChart.svelte'
+  import Timeline from './lib/components/Timeline.svelte'
   import Tooltip from './lib/components/Tooltip.svelte'
+  import Transport from './lib/components/Transport.svelte'
   import Vinyl from './lib/components/Vinyl.svelte'
   import {
     artistTotals,
@@ -13,17 +16,20 @@
     filterIndices,
     kpis,
     placeStats,
+    playAt,
+    topArtistAtHour,
     topArtists,
     tripsInRange,
     type PlaceStat,
   } from './lib/data/aggregate'
   import { loadDataset } from './lib/data/decode'
-  import type { Dataset, Trip } from './lib/data/types'
-  import { filterChips, periodLabel, placeHoverLines, placeLabel } from './lib/labels'
+  import type { Dataset, Journey, Range, Trip } from './lib/data/types'
+  import { describeNow, filterChips, periodLabel, placeHoverLines, placeLabel } from './lib/labels'
   import { app } from './lib/state.svelte'
-  import { homeBounds } from './lib/viz/bounds'
+  import { homeBounds, padBbox, tripsBounds } from './lib/viz/bounds'
   import type { Halo } from './lib/viz/layers'
   import { SILENCE_COLOR, artistColor, cachedRgb, nightDayRgb, type RGB } from './lib/viz/palette'
+  import { journeyRange, replayClock } from './lib/viz/timeline'
 
   const EMPTY = new Uint32Array()
   /** durée de la traîne des comètes, en secondes du jour */
@@ -31,12 +37,16 @@
   /** pas maximal de l'horloge, pour ne pas sauter après un onglet en arrière-plan */
   const MAX_FRAME_SECONDS = 0.1
   const TOP_ARTISTS = 10
+  /** marge autour d'un jour rejoué ou d'un voyage, en degrés */
+  const FLY_PADDING_DEG = 0.15
+  const SECONDS_PER_HOUR = 3600
 
   let ds = $state.raw<Dataset | null>(null)
   let loadError = $state<string | null>(null)
   // la carte (MapLibre et deck.gl, ~450 ko) se charge en parallèle des données, hors du bundle initial
   let MapView = $state.raw<typeof MapViewType | null>(null)
   let mapLoadError = $state(false)
+  let activeJourney = $state<string | null>(null)
 
   onMount(() => {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) app.playing = false
@@ -79,6 +89,10 @@
     ds ? filterChips({ place: app.place, context: app.context, isFullRange: app.isFullRange }, ds.places, ds.meta.modes) : [],
   )
   const initialBounds = $derived(homeBounds(ds?.places ?? []))
+  const hour = $derived(Math.floor(app.clock / SECONDS_PER_HOUR))
+  const nowPlaying = $derived(ds && app.isReplay ? playAt(ds.plays, idx, app.range.from, app.clock) : -1)
+  const hourTop = $derived(ds && !app.isReplay ? topArtistAtHour(ds.plays, idx, hour * SECONDS_PER_HOUR) : null)
+  const now = $derived(ds ? describeNow(app.isReplay, nowPlaying, hourTop?.artist ?? null, ds.plays, ds.meta) : { kind: 'none' as const })
 
   // couleurs : la couleur suit l'artiste, ou l'heure avec la lentille nuit ↔ jour
   const SILENCE = cachedRgb(SILENCE_COLOR)
@@ -100,7 +114,42 @@
     hover(placeLabel(halo.place.label, halo.place.id), placeHoverLines(halo.stat, ds.meta.artists), x, y)
   }
 
+  function selectJourney(journey: Journey) {
+    if (!ds) return
+    activeJourney = journey.from
+    app.setRange(journeyRange(journey, ds.firstDayMinute))
+    app.fly(padBbox(journey.bbox, FLY_PADDING_DEG))
+  }
+
+  function selectRange(range: Range) {
+    activeJourney = null
+    app.setRange(range)
+  }
+
+  /** Rejoue un jour : la carte cadre ses trajets et l'horloge part juste avant le premier. */
+  function replayDay(day: number) {
+    if (!ds) return
+    activeJourney = null
+    app.setRange({ from: day, to: day })
+    const dayTrips = ds.trips.filter((t) => t.day === day)
+    const bounds = tripsBounds(dayTrips)
+    if (bounds) app.fly(padBbox(bounds, FLY_PADDING_DEG))
+    const start = replayClock(dayTrips)
+    if (start !== null) app.clock = start
+    app.playing = true
+  }
+
+  function resetView() {
+    activeJourney = null
+    app.resetRange()
+    app.fly(initialBounds)
+  }
+
   function onKeydown(event: KeyboardEvent) {
+    if (event.key === ' ' && event.target === document.body) {
+      event.preventDefault()
+      app.togglePlaying()
+    }
     if (event.key === 'Escape') app.hover = null
   }
 </script>
@@ -150,7 +199,7 @@
         names={ds.meta.artists}
         {chips}
         onLens={(lens) => (app.lens = lens)}
-        onClearChip={(facet) => app.clearFilter(facet)}
+        onClearChip={(facet) => (facet === 'range' ? resetView() : app.clearFilter(facet))}
       />
     </section>
 
@@ -170,7 +219,39 @@
         <h2 class="section-title">Les plus écoutés ici</h2>
         <ArtistList {top} names={ds.meta.artists} picked={app.picked} onToggle={(a) => app.toggleArtist(a)} />
       </section>
+      <section>
+        <p class="eyebrow">Voyages</p>
+        <h2 class="section-title">Ailleurs</h2>
+        <Journeys journeys={ds.meta.journeys} activeFrom={activeJourney} onSelect={selectJourney} />
+      </section>
     </aside>
+
+    <section class="bottom glass" aria-label="Frise temporelle et lecture">
+      <Transport
+        playing={app.playing}
+        speed={app.speed}
+        clock={app.clock}
+        {now}
+        isFullRange={app.isFullRange}
+        onToggle={() => app.togglePlaying()}
+        onSpeed={(speed) => (app.speed = speed)}
+        onReset={resetView}
+      />
+      <Timeline
+        dayCount={ds.dayCount}
+        firstDayMinute={ds.firstDayMinute}
+        dailyHours={ds.dailyHours}
+        coverage={ds.meta.coverage}
+        journeys={ds.meta.journeys}
+        range={app.range}
+        isFull={app.isFullRange}
+        onRange={selectRange}
+        onDay={replayDay}
+        onReset={resetView}
+        onJourney={selectJourney}
+        onHover={hover}
+      />
+    </section>
   </main>
 
   {#if app.hover}
@@ -245,5 +326,46 @@
 
   .rail section:last-child {
     border-bottom: 0;
+  }
+
+  .bottom {
+    min-width: 0;
+    grid-column: 1 / 3;
+    grid-row: 3;
+    display: grid;
+    gap: 6px;
+    padding: 12px 18px 10px;
+    pointer-events: auto;
+  }
+
+  @media (max-width: 960px) {
+    :global(body) {
+      overflow: auto;
+    }
+
+    :global(.map) {
+      position: absolute !important;
+      height: 64vh;
+    }
+
+    .layout {
+      position: relative;
+      display: block;
+      padding: 0 var(--gutter) var(--gutter);
+      margin-top: 64vh;
+    }
+
+    .intro {
+      position: absolute;
+      top: calc(-64vh + 8px);
+      left: var(--gutter);
+      right: var(--gutter);
+    }
+
+    .rail,
+    .bottom {
+      margin-top: var(--gutter);
+      overflow: visible;
+    }
   }
 </style>

@@ -19,12 +19,12 @@ Chaque étape donne un commit.
 - App : en-tête avec indicateurs, lentille de couleur, légende et puces de filtre (`Header.svelte`)
 - App : carte, lieux en halos et trajets en comètes sur une journée type (`MapView.svelte`, `viz/`)
 - App : horloge d'écoute, petits multiples par contexte et artistes suivis (`Vinyl.svelte`, `ModeChart.svelte`, `ArtistList.svelte`)
+- App : frise, lecture, replay d'un jour et voyages (`Timeline.svelte`, `Transport.svelte`, `Journeys.svelte`)
 
 ## À faire
 
-1. App : frise, replay, voyages
-2. Documentation et panneau Méthode
-3. Tests de bout en bout
+1. Documentation et panneau Méthode
+2. Tests de bout en bout
 
 ## Règles
 

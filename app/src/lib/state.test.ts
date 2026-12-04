@@ -11,6 +11,14 @@ describe('AppState clock', () => {
     expect(state.clock).toBeCloseTo((86_000 + 2 * CLOCK_RATE) % 86_400)
   })
 
+  test('togglePlaying pauses and resumes', () => {
+    const state = new AppState()
+    state.togglePlaying()
+    expect(state.playing).toBe(false)
+    state.togglePlaying()
+    expect(state.playing).toBe(true)
+  })
+
   test('a paused clock does not move', () => {
     const state = new AppState()
     state.playing = false

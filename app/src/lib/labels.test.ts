@@ -1,8 +1,8 @@
 import { describe, expect, test } from 'vitest'
 import { STILL } from './data/aggregate'
-import { FIRST_MINUTE } from './data/fixtures.test-utils'
+import { FIRST_MINUTE, makePlays } from './data/fixtures.test-utils'
 import type { Place } from './data/types'
-import { contextLabel, filterChips, formatInt, formatSeconds, percent, periodLabel, placeHoverLines, placeLabel } from './labels'
+import { contextLabel, describeNow, filterChips, formatDays, formatInt, formatSeconds, percent, periodLabel, placeHoverLines, placeLabel } from './labels'
 
 describe('category labels', () => {
   test('contexts fall back to the raw mode, then to a dash', () => {
@@ -24,6 +24,11 @@ describe('number formatting', () => {
     expect(formatSeconds(42)).toBe('42 s')
     expect(formatSeconds(92)).toBe('1 min 32')
     expect(formatInt(1234.4)).toMatch(/^1.234$/)
+  })
+
+  test('days agree in number', () => {
+    expect(formatDays(1)).toBe('1 jour')
+    expect(formatDays(4)).toBe('4 jours')
   })
 })
 
@@ -51,6 +56,21 @@ describe('placeHoverLines', () => {
       'heure moyenne 21:30 · 25 % passés',
       '1. B · 30 min',
     ])
+  })
+})
+
+describe('describeNow', () => {
+  const plays = makePlays([{ day: 0, hour: 8, artist: 1 }])
+  const meta = { artists: ['A', 'B'], tracks: [['Titre', 1]] as [string, number][] }
+
+  test('in replay, the track playing now, or silence', () => {
+    expect(describeNow(true, 0, null, plays, meta)).toEqual({ kind: 'track', track: 'Titre', artist: 'B' })
+    expect(describeNow(true, -1, 0, plays, meta)).toEqual({ kind: 'silence' })
+  })
+
+  test('on a typical day, the most played artist at this hour', () => {
+    expect(describeNow(false, -1, 0, plays, meta)).toEqual({ kind: 'hour', artist: 'A' })
+    expect(describeNow(false, -1, null, plays, meta)).toEqual({ kind: 'none' })
   })
 })
 

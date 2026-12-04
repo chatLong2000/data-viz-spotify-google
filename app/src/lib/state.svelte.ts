@@ -27,6 +27,7 @@ export interface FlyTarget {
 const DEFAULT_PICKED = [0, 1, 2]
 /** Une journée défile en 45 s environ à vitesse 1. */
 export const CLOCK_RATE = SECONDS_PER_DAY / 45
+export const SPEEDS = [0.5, 1, 2] as const
 const START_CLOCK = 7.5 * 3600
 
 export class AppState {
@@ -79,6 +80,10 @@ export class AppState {
 
   toggleArtist(artist: number): void {
     this.picked = togglePicked(this.picked, artist)
+  }
+
+  togglePlaying(): void {
+    this.playing = !this.playing
   }
 
   /** Avance l'horloge de `realSeconds` secondes réelles, en boucle sur 24 h. */
