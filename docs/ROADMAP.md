@@ -5,7 +5,6 @@ Chaque étape donne un commit.
 
 ## Fait
 
-- Principes : grille pour juger les maquettes (`notebooks/00-principes.py`)
 - Exploration Spotify (`notebooks/01-spotify.py`)
 - Exploration Timeline (`notebooks/02-timeline.py`)
 - Cadrage : question, tâches, données ([CADRAGE.md](CADRAGE.md))
@@ -20,11 +19,11 @@ Chaque étape donne un commit.
 - App : carte, lieux en halos et trajets en comètes sur une journée type (`MapView.svelte`, `viz/`)
 - App : horloge d'écoute, petits multiples par contexte et artistes suivis (`Vinyl.svelte`, `ModeChart.svelte`, `ArtistList.svelte`)
 - App : frise, lecture, replay d'un jour et voyages (`Timeline.svelte`, `Transport.svelte`, `Journeys.svelte`)
+- Documentation : README et panneau Méthode (`MethodPanel.svelte`)
 
 ## À faire
 
-1. Documentation et panneau Méthode
-2. Tests de bout en bout
+1. Tests de bout en bout
 
 ## Règles
 

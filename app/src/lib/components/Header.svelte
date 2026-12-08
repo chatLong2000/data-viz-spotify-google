@@ -14,9 +14,10 @@
     chips: Chip[]
     onLens: (lens: Lens) => void
     onClearChip: (facet: ChipFacet) => void
+    onMethod: () => void
   }
 
-  let { kpis, period, lens, picked, names, chips, onLens, onClearChip }: Props = $props()
+  let { kpis, period, lens, picked, names, chips, onLens, onClearChip, onMethod }: Props = $props()
 
   const LENSES: { id: Lens; label: string }[] = [
     { id: 'artists', label: 'Artistes' },
@@ -37,10 +38,13 @@
     <div><dt>artistes</dt><dd class="num">{formatInt(kpis.artists)}</dd></div>
   </dl>
 
-  <div class="lens" role="group" aria-label="Lentille de couleur">
-    {#each LENSES as option (option.id)}
-      <button aria-pressed={lens === option.id} class:on={lens === option.id} onclick={() => onLens(option.id)}>{option.label}</button>
-    {/each}
+  <div class="controls">
+    <div class="lens" role="group" aria-label="Lentille de couleur">
+      {#each LENSES as option (option.id)}
+        <button aria-pressed={lens === option.id} class:on={lens === option.id} onclick={() => onLens(option.id)}>{option.label}</button>
+      {/each}
+    </div>
+    <button class="method" onclick={onMethod} aria-haspopup="dialog">Méthode</button>
   </div>
 
   <ul class="legend" aria-label="Légende des couleurs">
@@ -130,6 +134,12 @@
     color: var(--ink);
   }
 
+  .controls {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+  }
+
   .lens {
     display: inline-flex;
     padding: 3px;
@@ -138,7 +148,8 @@
     background: rgba(255, 255, 255, 0.03);
   }
 
-  .lens button {
+  .lens button,
+  .method {
     padding: 5px 12px;
     border: 0;
     border-radius: 999px;
@@ -156,7 +167,12 @@
     color: var(--night);
   }
 
-  .lens button:not(.on):hover {
+  .method {
+    border: 1px solid var(--hairline);
+  }
+
+  .lens button:not(.on):hover,
+  .method:hover {
     color: var(--ink);
     background: rgba(255, 255, 255, 0.06);
   }

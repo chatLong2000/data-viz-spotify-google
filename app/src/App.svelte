@@ -4,6 +4,7 @@
   import ArtistList from './lib/components/ArtistList.svelte'
   import Header from './lib/components/Header.svelte'
   import Journeys from './lib/components/Journeys.svelte'
+  import MethodPanel from './lib/components/MethodPanel.svelte'
   import ModeChart from './lib/components/ModeChart.svelte'
   import Timeline from './lib/components/Timeline.svelte'
   import Tooltip from './lib/components/Tooltip.svelte'
@@ -47,6 +48,7 @@
   let MapView = $state.raw<typeof MapViewType | null>(null)
   let mapLoadError = $state(false)
   let activeJourney = $state<string | null>(null)
+  let methodOpen = $state(false)
 
   onMount(() => {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) app.playing = false
@@ -200,6 +202,7 @@
         {chips}
         onLens={(lens) => (app.lens = lens)}
         onClearChip={(facet) => (facet === 'range' ? resetView() : app.clearFilter(facet))}
+        onMethod={() => (methodOpen = true)}
       />
     </section>
 
@@ -257,6 +260,7 @@
   {#if app.hover}
     <Tooltip info={app.hover} />
   {/if}
+  <MethodPanel open={methodOpen} matchRate={ds.meta.matchRate} onClose={() => (methodOpen = false)} />
 {/if}
 
 <style>
