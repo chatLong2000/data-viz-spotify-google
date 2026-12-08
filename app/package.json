@@ -9,10 +9,12 @@
     "preview": "vite preview",
     "check": "svelte-check --tsconfig ./tsconfig.app.json && tsc -p tsconfig.node.json",
     "test": "vitest run",
+    "e2e": "playwright test",
     "data": "cd .. && .venv/bin/python scripts/build_data.py",
     "audit": "cd .. && .venv/bin/python scripts/audit_privacy.py"
   },
   "devDependencies": {
+    "@playwright/test": "^1.65.2",
     "@sveltejs/vite-plugin-svelte": "^7.3.0",
     "@tsconfig/svelte": "^5.0.8",
     "@types/d3": "^7.4.3",

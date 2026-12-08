@@ -20,10 +20,7 @@ Chaque étape donne un commit.
 - App : horloge d'écoute, petits multiples par contexte et artistes suivis (`Vinyl.svelte`, `ModeChart.svelte`, `ArtistList.svelte`)
 - App : frise, lecture, replay d'un jour et voyages (`Timeline.svelte`, `Transport.svelte`, `Journeys.svelte`)
 - Documentation : README et panneau Méthode (`MethodPanel.svelte`)
-
-## À faire
-
-1. Tests de bout en bout
+- Tests de bout en bout sur un jeu inventé (`app/e2e/`)
 
 ## Règles
 

@@ -38,10 +38,12 @@ npm run build          # site statique dans app/dist
 |---|---|
 | `cd scripts && ../.venv/bin/pytest --cov=nocturne_data` | tests du pipeline |
 | `cd app && npm test` | tests de l'app |
+| `cd app && npx playwright install chromium && npm run e2e` | tests de bout en bout |
 | `cd app && npm run check` | vérification des types |
 | `cd app && npm run audit` | audit de confidentialité des fichiers générés |
 
 Les tests utilisent des données synthétiques aux coordonnées inventées.
+Les tests de bout en bout servent à l'app un jeu inventé (`app/e2e/dataset.ts`) à la place de `data/`.
 Quand `data/` est présent, `scripts/tests/test_no_real_coordinates.py` vérifie qu'aucune vraie coordonnée de lieu sensible n'apparaît dans le code.
 
 ## Structure
