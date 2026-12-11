@@ -1,5 +1,5 @@
-from nocturne_data.timeline import parse_segments
-from nocturne_data.travel import find_journeys, nearest_city
+from bande_son_data.timeline import parse_segments
+from bande_son_data.travel import find_journeys, nearest_city
 
 ORIGIN = (44.99, 9.90)
 

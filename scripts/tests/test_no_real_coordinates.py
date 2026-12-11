@@ -7,9 +7,9 @@ import re
 
 import pytest
 
+from bande_son_data.privacy import sensitive_centers
+from bande_son_data.timeline import parse_segments, read_timeline
 from build_data import DEFAULT_SINCE, ROOT
-from nocturne_data.privacy import sensitive_centers
-from nocturne_data.timeline import parse_segments, read_timeline
 
 TIMELINE = ROOT / "data" / "google" / "Timeline.json"
 # ≈ 2 km autour d'un lieu sensible

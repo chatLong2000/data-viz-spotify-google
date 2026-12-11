@@ -1,8 +1,8 @@
 import pytest
 
-from nocturne_data.places import build_places
-from nocturne_data.privacy import Center
-from nocturne_data.timeline import parse_segments
+from bande_son_data.places import build_places
+from bande_son_data.privacy import Center
+from bande_son_data.timeline import parse_segments
 
 HOME = Center(44.9801, 9.8701, "home")
 

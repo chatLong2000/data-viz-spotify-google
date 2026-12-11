@@ -1,4 +1,4 @@
-"""Génère les JSON anonymisés et agrégés consommés par l'application Nocturne.
+"""Génère les JSON anonymisés et agrégés consommés par l'application Bande-son.
 
 Usage :
     .venv/bin/python scripts/build_data.py [--data data] [--out app/public/data]
@@ -14,14 +14,14 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from nocturne_data.export import artist_index, coverage_by_day, encode_plays, track_index, write_json
-from nocturne_data.join import assign_context, local_minutes
-from nocturne_data.places import build_places
-from nocturne_data.privacy import sensitive_centers
-from nocturne_data.spotify import load_plays, read_spotify_dir
-from nocturne_data.timeline import parse_segments, read_timeline
-from nocturne_data.travel import find_journeys
-from nocturne_data.trips import build_trips
+from bande_son_data.export import artist_index, coverage_by_day, encode_plays, track_index, write_json
+from bande_son_data.join import assign_context, local_minutes
+from bande_son_data.places import build_places
+from bande_son_data.privacy import sensitive_centers
+from bande_son_data.spotify import load_plays, read_spotify_dir
+from bande_son_data.timeline import parse_segments, read_timeline
+from bande_son_data.travel import find_journeys
+from bande_son_data.trips import build_trips
 
 log = logging.getLogger("build_data")
 

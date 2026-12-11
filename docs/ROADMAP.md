@@ -9,7 +9,7 @@ Chaque étape donne un commit.
 - Exploration Timeline (`notebooks/02-timeline.py`)
 - Cadrage : question, tâches, données ([CADRAGE.md](CADRAGE.md))
 - Maquettes : variantes comparées pour chaque vue ([maquettes/index.html](maquettes/index.html))
-- Pipeline : lecture des exports Spotify et Timeline (`scripts/nocturne_data/`)
+- Pipeline : lecture des exports Spotify et Timeline (`scripts/bande_son_data/`)
 - Pipeline : jointure des écoutes avec les segments Timeline et heure locale (`join.py`)
 - Pipeline : lieux sur une grille, domicile et travail floutés (`privacy.py`, `places.py`)
 - Pipeline : trajets colorés par artiste et voyages loin du domicile (`trips.py`, `travel.py`)

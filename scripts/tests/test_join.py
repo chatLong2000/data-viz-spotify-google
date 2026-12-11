@@ -1,8 +1,8 @@
 import pandas as pd
 
-from nocturne_data.join import assign_context, local_minutes
-from nocturne_data.spotify import load_plays
-from nocturne_data.timeline import parse_segments
+from bande_son_data.join import assign_context, local_minutes
+from bande_son_data.spotify import load_plays
+from bande_son_data.timeline import parse_segments
 
 
 def _setup(make_spotify, make_visit, make_activity, plays):

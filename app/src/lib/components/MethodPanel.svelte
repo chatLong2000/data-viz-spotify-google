@@ -25,7 +25,7 @@
     <section>
       <h3>Les données</h3>
       <p>
-        Nocturne croise l'historique d'écoute Spotify et l'historique de positions Google Maps Timeline. Chaque écoute
+        Bande-son croise l'historique d'écoute Spotify et l'historique de positions Google Maps Timeline. Chaque écoute
         est rattachée à la visite ou au déplacement qui contient son milieu. {percent(matchRate)} des écoutes trouvent ainsi
         un lieu ou un trajet.
       </p>

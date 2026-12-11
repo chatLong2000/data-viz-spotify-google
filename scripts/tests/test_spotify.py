@@ -3,7 +3,7 @@ import json
 import pandas as pd
 import pytest
 
-from nocturne_data.spotify import load_plays, read_spotify_dir
+from bande_son_data.spotify import load_plays, read_spotify_dir
 
 
 def test_start_is_end_minus_ms_played(make_spotify):

@@ -1,7 +1,7 @@
 import json
 
 from audit_privacy import audit, check_places, check_text, check_trips
-from nocturne_data.privacy import Center
+from bande_son_data.privacy import Center
 
 HOME = Center(45.0049, 10.0049, "home")
 

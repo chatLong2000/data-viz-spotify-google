@@ -11,7 +11,7 @@ async function open(page: Page): Promise<string[]> {
     return body === undefined ? route.fulfill({ status: 404 }) : route.fulfill({ json: body })
   })
   await page.goto('/')
-  await expect(page.getByRole('heading', { name: 'Nocturne' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Bande-son' })).toBeVisible()
   await expect(page.locator('.kpis')).toContainText('écoutées')
   return errors
 }

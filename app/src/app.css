@@ -1,4 +1,4 @@
-/* Nocturne — jetons de design. Les couleurs de données vivent dans src/lib/viz/palette.ts. */
+/* Bande-son, jetons de design. Les couleurs de données vivent dans src/lib/viz/palette.ts. */
 
 :root {
   color-scheme: dark;
@@ -180,7 +180,7 @@ button {
   color: var(--ink-3);
 }
 
-/* grain discret : atmosphère nocturne */
+/* grain discret : texture de fond, dans les deux thèmes */
 .grain::after {
   content: '';
   position: fixed;

@@ -1,11 +1,11 @@
 import numpy as np
 import pytest
 
-from nocturne_data.join import assign_context
-from nocturne_data.privacy import Center
-from nocturne_data.spotify import load_plays
-from nocturne_data.timeline import parse_segments
-from nocturne_data.trips import build_trips
+from bande_son_data.join import assign_context
+from bande_son_data.privacy import Center
+from bande_son_data.spotify import load_plays
+from bande_son_data.timeline import parse_segments
+from bande_son_data.trips import build_trips
 
 
 def _scenario(make_spotify, make_activity, make_path, mode="walking", plays=(), extra=()):

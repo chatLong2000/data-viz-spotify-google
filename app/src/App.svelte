@@ -167,12 +167,12 @@
 
 {#if loadError}
   <main class="state">
-    <h1>Nocturne</h1>
+    <h1>Bande-son</h1>
     <p role="alert">{loadError}</p>
   </main>
 {:else if !ds || !summary || !clockData}
   <main class="state" aria-busy="true">
-    <h1>Nocturne</h1>
+    <h1>Bande-son</h1>
     <p>Chargement de 5 ans d'écoutes et de déplacements…</p>
   </main>
 {:else}

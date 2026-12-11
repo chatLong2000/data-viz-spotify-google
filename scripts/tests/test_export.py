@@ -4,15 +4,15 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from nocturne_data.export import (
+from bande_son_data.export import (
     artist_index,
     coverage_by_day,
     encode_plays,
     track_index,
     write_json,
 )
-from nocturne_data.spotify import load_plays
-from nocturne_data.timeline import parse_segments
+from bande_son_data.spotify import load_plays
+from bande_son_data.timeline import parse_segments
 
 
 def test_artist_index_ranks_by_total_listening_time(make_spotify):

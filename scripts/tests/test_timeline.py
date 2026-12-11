@@ -3,7 +3,7 @@ import json
 import pandas as pd
 import pytest
 
-from nocturne_data.timeline import parse_segments, read_timeline
+from bande_son_data.timeline import parse_segments, read_timeline
 
 
 def test_parses_visits_with_local_offset(make_visit):

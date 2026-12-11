@@ -30,8 +30,8 @@
 
 <header class="header">
   <p class="eyebrow">Spotify × Google Maps Timeline</p>
-  <h1>Nocturne</h1>
-  <p class="lede">La bande-son de ma géographie · <span class="period">{period}</span></p>
+  <h1>Bande-son</h1>
+  <p class="lede">de ma géographie · <span class="period">{period}</span></p>
 
   <dl class="kpis">
     <div><dt>écoutées</dt><dd class="num">{formatDuration(kpis.hours)}</dd></div>

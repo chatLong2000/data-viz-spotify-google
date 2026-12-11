@@ -1,8 +1,8 @@
 import numpy as np
 
-from nocturne_data.geo import haversine_m
-from nocturne_data.privacy import Center, in_cells, near_any, sensitive_cells, sensitive_centers
-from nocturne_data.timeline import parse_segments
+from bande_son_data.geo import haversine_m
+from bande_son_data.privacy import Center, in_cells, near_any, sensitive_cells, sensitive_centers
+from bande_son_data.timeline import parse_segments
 
 
 def _visits(make_visit, specs):

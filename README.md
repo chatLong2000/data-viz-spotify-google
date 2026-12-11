@@ -1,6 +1,6 @@
-# Nocturne
+# Bande-son
 
-Nocturne croise un historique d'écoute Spotify et un historique de positions Google Maps Timeline.
+Bande-son croise un historique d'écoute Spotify et un historique de positions Google Maps Timeline.
 L'application montre où, quand, et en mouvement ou à l'arrêt, la musique a été écoutée.
 
 Elle réunit quatre vues liées :
@@ -36,7 +36,7 @@ npm run build          # site statique dans app/dist
 
 | Commande | Rôle |
 |---|---|
-| `cd scripts && ../.venv/bin/pytest --cov=nocturne_data` | tests du pipeline |
+| `cd scripts && ../.venv/bin/pytest --cov=bande_son_data` | tests du pipeline |
 | `cd app && npm test` | tests de l'app |
 | `cd app && npx playwright install chromium && npm run e2e` | tests de bout en bout |
 | `cd app && npm run check` | vérification des types |

@@ -3,7 +3,7 @@ import math
 import numpy as np
 import pytest
 
-from nocturne_data.geo import haversine_m, interpolate_great_circle, parse_geo, parse_offset_minutes, snap
+from bande_son_data.geo import haversine_m, interpolate_great_circle, parse_geo, parse_offset_minutes, snap
 
 
 def test_parse_geo_returns_lat_lng_floats():

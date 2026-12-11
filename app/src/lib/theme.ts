@@ -1,8 +1,8 @@
-/** Thème d'affichage (sombre par défaut : Nocturne est d'abord une vue de nuit). */
+/** Thème d'affichage (sombre par défaut : les données y ressortent comme de la lumière). */
 
 export type Theme = 'dark' | 'light'
 
-export const THEME_STORAGE_KEY = 'nocturne-theme'
+export const THEME_STORAGE_KEY = 'bande-son-theme'
 export const DEFAULT_THEME: Theme = 'dark'
 
 /** Couleur de la barre du navigateur, alignée sur le fond de page de chaque thème. */
