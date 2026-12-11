@@ -150,19 +150,19 @@
   >
     <defs>
       <radialGradient id="vinyl-sheen" cx="50%" cy="50%" r="50%">
-        <stop offset="0%" stop-color="#1a1d30" />
-        <stop offset="100%" stop-color="#0b0d17" />
+        <stop offset="0%" style="stop-color: var(--vinyl-center)" />
+        <stop offset="100%" style="stop-color: var(--vinyl-edge)" />
       </radialGradient>
     </defs>
     <circle cx={C} cy={C} r={RING_OUT + 2} fill="url(#vinyl-sheen)" />
     {#each Array.from({ length: 8 }, (_, i) => RING_IN + i * ringWidth) as r (r)}
-      <circle cx={C} cy={C} {r} fill="none" stroke="rgba(255,255,255,0.05)" />
+      <circle cx={C} cy={C} {r} fill="none" style="stroke: var(--vinyl-groove)" />
     {/each}
     <g transform="translate({C} {C})">
       {#each cells as cell (cell.weekday * 24 + cell.hour)}
         <path class="cell" d={cell.d} fill={cell.fill} />
       {/each}
-      <circle r={MOTION_BASE + MOTION_MAX} fill="none" stroke="rgba(255,255,255,0.1)" stroke-dasharray="2 3" />
+      <circle r={MOTION_BASE + MOTION_MAX} fill="none" style="stroke: var(--hairline-strong)" stroke-dasharray="2 3" />
       <text class="domain" x={Math.sin(1.5 * HOUR) * (MOTION_BASE + MOTION_MAX + 7)} y={-Math.cos(1.5 * HOUR) * (MOTION_BASE + MOTION_MAX + 7)} text-anchor="middle">{percent(motionDomain)}</text>
       {#each motionBars as bar (bar.hour)}
         {#if bar.d}
@@ -182,7 +182,7 @@
         <line y1={-LABEL_R} y2={-(MOTION_BASE + MOTION_MAX + 4)} />
         <circle cy={-(MOTION_BASE + MOTION_MAX + 4)} r="3.5" />
       </g>
-      <circle r={LABEL_R} fill="#0b0d17" stroke="rgba(243,231,196,0.25)" />
+      <circle class="label" r={LABEL_R} />
       <text class="clock num" y="2">{formatClock(clock)}</text>
       <text class="caption" y="22">{caption}</text>
     </g>
@@ -236,6 +236,12 @@
 
   .needle circle {
     fill: var(--moon);
+  }
+
+  /* étiquette centrale : nuit en thème sombre, papier en thème clair */
+  .label {
+    fill: var(--surface-solid);
+    stroke: var(--moon-dim);
   }
 
   .clock {

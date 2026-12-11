@@ -3,21 +3,24 @@
   import { formatDuration } from '../data/time'
   import { formatInt, percent, type Chip, type ChipFacet } from '../labels'
   import type { Lens } from '../state.svelte'
+  import type { Theme } from '../theme'
   import { DAY_COLOR, NIGHT_COLOR, OTHER_COLOR, SILENCE_COLOR, SLOT_COLORS, TWILIGHT_COLOR, type Picked } from '../viz/palette'
 
   interface Props {
     kpis: Kpis
     period: string
     lens: Lens
+    theme: Theme
     picked: Picked
     names: string[]
     chips: Chip[]
     onLens: (lens: Lens) => void
+    onTheme: () => void
     onClearChip: (facet: ChipFacet) => void
     onMethod: () => void
   }
 
-  let { kpis, period, lens, picked, names, chips, onLens, onClearChip, onMethod }: Props = $props()
+  let { kpis, period, lens, theme, picked, names, chips, onLens, onTheme, onClearChip, onMethod }: Props = $props()
 
   const LENSES: { id: Lens; label: string }[] = [
     { id: 'artists', label: 'Artistes' },
@@ -45,6 +48,23 @@
       {/each}
     </div>
     <button class="method" onclick={onMethod} aria-haspopup="dialog">Méthode</button>
+    <button
+      class="theme"
+      role="switch"
+      aria-checked={theme === 'light'}
+      aria-label="Thème clair"
+      title={theme === 'light' ? 'Passer en thème sombre' : 'Passer en thème clair'}
+      onclick={onTheme}
+    >
+      <svg class="icon moon" viewBox="0 0 16 16" aria-hidden="true">
+        <path d="M10.6 11.9A5.4 5.4 0 0 1 6.1 2.4a5.6 5.6 0 1 0 7.5 7.5 5.4 5.4 0 0 1-3 2Z" />
+      </svg>
+      <svg class="icon sun" viewBox="0 0 16 16" aria-hidden="true">
+        <circle cx="8" cy="8" r="3" />
+        <path d="M8 1v2M8 13v2M1 8h2M13 8h2M3 3l1.4 1.4M11.6 11.6 13 13M3 13l1.4-1.4M11.6 4.4 13 3" />
+      </svg>
+      <span class="knob" aria-hidden="true"></span>
+    </button>
   </div>
 
   <ul class="legend" aria-label="Légende des couleurs">
@@ -92,7 +112,7 @@
     line-height: 0.95;
     letter-spacing: -0.01em;
     color: var(--moon);
-    text-shadow: 0 0 40px rgba(243, 231, 196, 0.25);
+    text-shadow: 0 0 40px var(--moon-glow);
   }
 
   .lede {
@@ -145,7 +165,7 @@
     padding: 3px;
     border: 1px solid var(--hairline);
     border-radius: 999px;
-    background: rgba(255, 255, 255, 0.03);
+    background: var(--tint);
   }
 
   .lens button,
@@ -171,10 +191,81 @@
     border: 1px solid var(--hairline);
   }
 
+  /* interrupteur de thème : la pastille glisse de la lune (sombre) au soleil (clair) */
+  .theme {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 58px;
+    height: 30px;
+    padding: 0 8px;
+    border: 1px solid var(--hairline);
+    border-radius: 999px;
+    background: var(--tint);
+    cursor: pointer;
+    transition: background var(--duration-fast);
+  }
+
+  .theme:hover {
+    background: var(--tint-strong);
+  }
+
+  .icon {
+    position: relative;
+    z-index: 1;
+    width: 13px;
+    height: 13px;
+    transition: color var(--duration-normal) var(--ease-out);
+  }
+
+  .moon {
+    fill: currentColor;
+  }
+
+  .sun {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.5;
+    stroke-linecap: round;
+  }
+
+  .sun circle {
+    fill: currentColor;
+    stroke: none;
+  }
+
+  /* l'icône sous la pastille prend la couleur du fond, l'autre reste discrète */
+  .theme[aria-checked='false'] .moon,
+  .theme[aria-checked='true'] .sun {
+    color: var(--night);
+  }
+
+  .theme[aria-checked='false'] .sun,
+  .theme[aria-checked='true'] .moon {
+    color: var(--ink-3);
+  }
+
+  .knob {
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: var(--moon);
+    box-shadow: 0 0 12px var(--moon-glow);
+    transition: transform var(--duration-normal) var(--ease-out);
+  }
+
+  .theme[aria-checked='true'] .knob {
+    transform: translateX(28px);
+  }
+
   .lens button:not(.on):hover,
   .method:hover {
     color: var(--ink);
-    background: rgba(255, 255, 255, 0.06);
+    background: var(--tint-strong);
   }
 
   .legend,

@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'vitest'
 import type { PlaceStat } from '../data/aggregate'
 import type { Place } from '../data/types'
-import { buildLayers, haloData, MAX_HALO_RADIUS_PX } from './layers'
+import { ADDITIVE, buildLayers, haloData, MAP_INKS, MAX_HALO_RADIUS_PX, NORMAL } from './layers'
 
 const places: Place[] = [
   { id: 0, lat: 45, lng: 10, kind: 'home', label: 'Domicile', hours: 10, visits: 3 },
@@ -81,5 +81,18 @@ describe('buildLayers', () => {
     expect(accessor(layers, 'comet-glow', 'getPosition')(moving)).toEqual([10.1, 45])
     expect(accessor(layers, 'comet-glow', 'getFillColor')(moving)).toEqual([9, 9, 9, 70])
     expect(accessor(layers, 'comet-head', 'getPosition')(moving)).toEqual([10.1, 45])
+  })
+
+  test('the light theme switches to alpha blending and dark inks', () => {
+    const [halo] = haloData(places, new Map([[0, stat(400)]]), () => [1, 2, 3])
+    const dark = buildLayers({ ...baseInput, halos: [halo] })
+    const light = buildLayers({ ...baseInput, halos: [halo], theme: 'light' })
+    const params = (layers: typeof dark, id: string) => layers.find((l) => l.id === id)!.props.parameters
+    expect(params(dark, 'halo-glow')).toBe(ADDITIVE)
+    expect(params(light, 'halo-glow')).toBe(NORMAL)
+    expect(params(light, 'trails')).toBe(NORMAL)
+    expect(accessor(light, 'halo-core', 'getLineColor')(halo)).toEqual(MAP_INKS.light.outline)
+    const head = light.find((l) => l.id === 'comet-head')!.props as unknown as { getFillColor: unknown }
+    expect(head.getFillColor).toEqual(MAP_INKS.light.head)
   })
 })

@@ -73,7 +73,7 @@
   }
 
   .row:hover:not(:disabled) {
-    background: rgba(255, 255, 255, 0.05);
+    background: var(--tint-strong);
   }
 
   .row:disabled {
@@ -103,7 +103,7 @@
   .bar {
     height: 4px;
     border-radius: 2px;
-    background: rgba(255, 255, 255, 0.04);
+    background: var(--tint);
     overflow: hidden;
   }
 

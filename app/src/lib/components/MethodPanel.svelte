@@ -71,11 +71,11 @@
     border-radius: var(--radius-lg);
     background: var(--surface-raised);
     color: var(--ink);
-    box-shadow: 0 40px 120px -30px rgba(0, 0, 0, 0.9);
+    box-shadow: 0 40px 120px -30px var(--shadow);
   }
 
   dialog::backdrop {
-    background: rgba(4, 5, 10, 0.6);
+    background: var(--backdrop);
     backdrop-filter: blur(4px);
   }
 

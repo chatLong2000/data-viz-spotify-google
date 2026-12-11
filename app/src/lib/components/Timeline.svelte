@@ -119,11 +119,11 @@
   <svg {width} height={HEIGHT} role="group" aria-label="Frise : heures d'écoute par jour (moyenne glissante 7 jours), voyages et couverture de Google Timeline. Glisser pour sélectionner une période, cliquer pour rejouer un jour, double-cliquer pour tout réafficher.">
     <defs>
       <linearGradient id="listen-fill" x1="0" x2="0" y1="0" y2="1">
-        <stop offset="0%" stop-color="#9ec5f4" stop-opacity="0.55" />
-        <stop offset="100%" stop-color="#3987e5" stop-opacity="0.05" />
+        <stop offset="0%" style="stop-color: var(--area-top)" stop-opacity="0.55" />
+        <stop offset="100%" style="stop-color: var(--area-bottom)" stop-opacity="0.05" />
       </linearGradient>
       <pattern id="hatch" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
-        <line y2="5" stroke="rgba(255,255,255,0.18)" stroke-width="1.2" />
+        <line y2="5" style="stroke: var(--hatch)" stroke-width="1.2" />
       </pattern>
     </defs>
 
@@ -151,10 +151,10 @@
     {/each}
 
     <path d={areaPath} fill="url(#listen-fill)" />
-    <path d={areaPath} fill="none" stroke="#9ec5f4" stroke-opacity="0.8" stroke-width="1" />
+    <path d={areaPath} fill="none" style="stroke: var(--area-line)" stroke-opacity="0.8" stroke-width="1" />
 
     {#each coverageCells as cell, i (i)}
-      <rect x={cell.x} y={COV_Y} width={cell.w + 0.5} height={COV_H} fill={cell.value > 0 ? '#f3e7c4' : 'url(#hatch)'} fill-opacity={cell.value > 0 ? 0.12 + cell.value * 0.6 : 1} />
+      <rect x={cell.x} y={COV_Y} width={cell.w + 0.5} height={COV_H} style:fill={cell.value > 0 ? 'var(--moon)' : 'url(#hatch)'} fill-opacity={cell.value > 0 ? 0.12 + cell.value * 0.6 : 1} />
     {/each}
 
     {#if isFull === false && range.from === range.to}

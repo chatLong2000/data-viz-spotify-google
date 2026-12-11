@@ -33,7 +33,7 @@
     border: 1px solid var(--hairline-strong);
     border-radius: var(--radius-md);
     background: var(--surface-raised);
-    box-shadow: 0 12px 30px -10px rgba(0, 0, 0, 0.8);
+    box-shadow: 0 12px 30px -10px var(--shadow);
     font-size: var(--text-xs);
     color: var(--ink-2);
     pointer-events: none;

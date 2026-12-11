@@ -146,7 +146,7 @@
   }
 
   .band {
-    fill: rgba(255, 255, 255, 0.05);
+    fill: var(--tint-strong);
     opacity: 0;
     transition: opacity var(--duration-fast);
   }

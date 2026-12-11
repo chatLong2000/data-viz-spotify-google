@@ -5,6 +5,7 @@ import type { Layer, PickingInfo } from '@deck.gl/core'
 import type { PlaceStat } from '../data/aggregate'
 import type { Place, Trip } from '../data/types'
 import type { Comet } from './comets'
+import type { Theme } from '../theme'
 import type { RGB } from './palette'
 
 /** Mélange additif : les superpositions s'éclairent (densité lumineuse des trajets). */
@@ -20,10 +21,46 @@ export const ADDITIVE = {
   depthCompare: 'always',
 } as const
 
+/** Mélange alpha classique : sur fond clair, l'additif blanchirait tout jusqu'à l'effacement. */
+export const NORMAL = {
+  ...ADDITIVE,
+  blendColorDstFactor: 'one-minus-src-alpha',
+} as const
+
+type RGBA = [number, number, number, number]
+
+/** Encres de la carte propres à chaque thème (les couleurs de données, elles, ne changent pas). */
+export interface MapInk {
+  blend: typeof ADDITIVE | typeof NORMAL
+  trail: RGB
+  outline: RGBA
+  selected: RGBA
+  highlight: RGBA
+  head: RGBA
+}
+
+export const MAP_INKS: Record<Theme, MapInk> = {
+  dark: {
+    blend: ADDITIVE,
+    trail: [150, 168, 255],
+    outline: [7, 8, 15, 200],
+    selected: [243, 231, 196, 255],
+    highlight: [243, 231, 196, 90],
+    head: [255, 250, 235, 235],
+  },
+  light: {
+    blend: NORMAL,
+    trail: [52, 64, 128],
+    outline: [255, 255, 255, 220],
+    selected: [134, 100, 26, 255],
+    highlight: [134, 100, 26, 70],
+    head: [20, 23, 38, 235],
+  },
+}
+
 export const MAX_HALO_RADIUS_PX = 34
 const MIN_HALO_RADIUS_PX = 2.5
 const GLOW_SCALE = 2.6
-const TRAIL_RGB: [number, number, number] = [150, 168, 255]
 
 export interface Halo {
   place: Place
@@ -58,6 +95,8 @@ export interface LayerInput {
   /** opacité des traces statiques (plus forte en replay : l'itinéraire du jour se devine) */
   trailAlpha: number
   cometWidth: number
+  /** thème courant : mélange et encres de la carte */
+  theme?: Theme
   onHaloHover: (info: PickingInfo<Halo>) => void
   onHaloClick: (info: PickingInfo<Halo>) => void
 }
@@ -65,18 +104,20 @@ export interface LayerInput {
 export function buildLayers(input: LayerInput): Layer[] {
   const { halos, selectedPlace, trails, pathOf, comets, colorKey } = input
   const heads = comets.filter((c) => c.head !== null)
+  const theme = input.theme ?? 'dark'
+  const ink = MAP_INKS[theme]
   return [
     new PathLayer<Trip>({
       id: 'trails',
       data: trails,
       getPath: pathOf,
-      getColor: [...TRAIL_RGB, input.trailAlpha],
-      updateTriggers: { getColor: input.trailAlpha },
+      getColor: [...ink.trail, input.trailAlpha],
+      updateTriggers: { getColor: [input.trailAlpha, theme] },
       widthUnits: 'pixels',
       getWidth: 1,
       widthMinPixels: 1,
       jointRounded: true,
-      parameters: ADDITIVE,
+      parameters: ink.blend,
     }),
     new ScatterplotLayer<Halo>({
       id: 'halo-glow',
@@ -85,7 +126,7 @@ export function buildLayers(input: LayerInput): Layer[] {
       getRadius: (d) => d.radius * GLOW_SCALE,
       getFillColor: (d) => [...d.color, 26],
       radiusUnits: 'pixels',
-      parameters: ADDITIVE,
+      parameters: ink.blend,
       updateTriggers: { getFillColor: colorKey },
     }),
     new ScatterplotLayer<Halo>({
@@ -94,17 +135,17 @@ export function buildLayers(input: LayerInput): Layer[] {
       getPosition: (d) => [d.place.lng, d.place.lat],
       getRadius: (d) => d.radius,
       getFillColor: (d) => [...d.color, d.place.id === selectedPlace ? 255 : 190],
-      getLineColor: (d) => (d.place.id === selectedPlace ? [243, 231, 196, 255] : [7, 8, 15, 200]),
+      getLineColor: (d) => (d.place.id === selectedPlace ? ink.selected : ink.outline),
       getLineWidth: (d) => (d.place.id === selectedPlace ? 2 : 1),
       lineWidthUnits: 'pixels',
       stroked: true,
       radiusUnits: 'pixels',
       pickable: true,
       autoHighlight: true,
-      highlightColor: [243, 231, 196, 90],
+      highlightColor: ink.highlight,
       onHover: input.onHaloHover,
       onClick: input.onHaloClick,
-      updateTriggers: { getFillColor: [colorKey, selectedPlace], getLineColor: selectedPlace, getLineWidth: selectedPlace },
+      updateTriggers: { getFillColor: [colorKey, selectedPlace], getLineColor: [selectedPlace, theme], getLineWidth: selectedPlace },
     }),
     new PathLayer<Comet>({
       id: 'comets',
@@ -115,7 +156,7 @@ export function buildLayers(input: LayerInput): Layer[] {
       getWidth: input.cometWidth,
       capRounded: true,
       jointRounded: true,
-      parameters: ADDITIVE,
+      parameters: ink.blend,
     }),
     new ScatterplotLayer<Comet>({
       id: 'comet-glow',
@@ -124,13 +165,13 @@ export function buildLayers(input: LayerInput): Layer[] {
       getFillColor: (d) => [...d.headColor, 70],
       getRadius: 9,
       radiusUnits: 'pixels',
-      parameters: ADDITIVE,
+      parameters: ink.blend,
     }),
     new ScatterplotLayer<Comet>({
       id: 'comet-head',
       data: heads,
       getPosition: (d) => d.head!,
-      getFillColor: [255, 250, 235, 235],
+      getFillColor: ink.head,
       getRadius: 2.2,
       radiusUnits: 'pixels',
     }),

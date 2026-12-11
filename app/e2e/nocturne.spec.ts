@@ -41,6 +41,25 @@ test('the colour lens swaps the legend', async ({ page }) => {
   await expect(legend).toContainText('autres artistes')
 })
 
+test('the theme switch turns the whole view light and is remembered', async ({ page }) => {
+  const errors = await open(page)
+  const html = page.locator('html')
+  const toggle = page.getByRole('switch', { name: 'Thème clair' })
+
+  await expect(html).toHaveAttribute('data-theme', 'dark')
+  await expect(page.locator('.maplibregl-canvas')).toBeVisible({ timeout: 20_000 })
+  await toggle.click()
+  await expect(html).toHaveAttribute('data-theme', 'light')
+  await expect(toggle).toHaveAttribute('aria-checked', 'true')
+  await expect(page.locator('body')).toHaveCSS('background-color', 'rgb(238, 240, 245)')
+
+  await page.reload()
+  await expect(html).toHaveAttribute('data-theme', 'light')
+  await page.getByRole('switch', { name: 'Thème clair' }).click()
+  await expect(html).toHaveAttribute('data-theme', 'dark')
+  expect(errors).toEqual([])
+})
+
 test('a journey filters the period and "Tout afficher" restores it', async ({ page }) => {
   await open(page)
   const fullPeriod = await period(page).textContent()

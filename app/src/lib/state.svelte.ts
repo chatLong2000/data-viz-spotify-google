@@ -4,6 +4,7 @@ import type { Filter } from './data/aggregate'
 import { SECONDS_PER_DAY } from './data/time'
 import type { Range } from './data/types'
 import type { ChipFacet } from './labels'
+import { DEFAULT_THEME, otherTheme, type Theme } from './theme'
 import type { Bbox } from './viz/bounds'
 import { togglePicked } from './viz/palette'
 
@@ -37,6 +38,7 @@ export class AppState {
   context = $state<number | null>(null)
   picked = $state<(number | null)[]>(DEFAULT_PICKED)
   lens = $state<Lens>('artists')
+  theme = $state<Theme>(DEFAULT_THEME)
   /** horloge commune : secondes depuis minuit */
   clock = $state(START_CLOCK)
   playing = $state(true)
@@ -80,6 +82,10 @@ export class AppState {
 
   toggleArtist(artist: number): void {
     this.picked = togglePicked(this.picked, artist)
+  }
+
+  toggleTheme(): void {
+    this.theme = otherTheme(this.theme)
   }
 
   togglePlaying(): void {

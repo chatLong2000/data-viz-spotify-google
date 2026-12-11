@@ -28,6 +28,17 @@ describe('AppState clock', () => {
   })
 })
 
+describe('AppState theme', () => {
+  test('starts dark and toggleTheme flips between dark and light', () => {
+    const state = new AppState()
+    expect(state.theme).toBe('dark')
+    state.toggleTheme()
+    expect(state.theme).toBe('light')
+    state.toggleTheme()
+    expect(state.theme).toBe('dark')
+  })
+})
+
 describe('AppState map framing', () => {
   test('each fly request gets a new sequence number, even for the same box', () => {
     const state = new AppState()

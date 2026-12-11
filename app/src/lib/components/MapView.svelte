@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { onDestroy, onMount } from 'svelte'
+  import { onDestroy, onMount, untrack } from 'svelte'
   import * as maplibregl from 'maplibre-gl'
   // MapLibre 6 charge son worker depuis un fichier séparé : Vite le bundle et fournit son URL
   import maplibreWorkerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url'
@@ -8,11 +8,12 @@
   import type { PickingInfo } from '@deck.gl/core'
   import type { PlaceStat } from '../data/aggregate'
   import type { Place, Trip } from '../data/types'
-  import { BASEMAP_STYLE, tuneBasemap } from '../viz/basemap'
+  import { BASEMAPS, tuneBasemap } from '../viz/basemap'
   import type { Bbox } from '../viz/bounds'
   import { cometsAt, fullPath, type VertexColor } from '../viz/comets'
   import { buildLayers, haloData, type Halo } from '../viz/layers'
   import type { FlyTarget, Lens } from '../state.svelte'
+  import type { Theme } from '../theme'
   import type { RGB } from '../viz/palette'
 
   interface Props {
@@ -29,17 +30,20 @@
     vertexColor: VertexColor
     flyTo: FlyTarget | null
     initialBounds: Bbox
+    theme: Theme
     onHover: (halo: Halo | null, x: number, y: number) => void
     onSelect: (place: number) => void
   }
 
-  let { places, stats, trips, clock, trail, replay, selectedPlace, colorKey, lens, haloColor, vertexColor, flyTo, initialBounds, onHover, onSelect }: Props = $props()
+  let { places, stats, trips, clock, trail, replay, selectedPlace, colorKey, lens, haloColor, vertexColor, flyTo, initialBounds, theme, onHover, onSelect }: Props = $props()
 
   let container: HTMLDivElement
   let map: maplibregl.Map | null = null
   let overlay: MapboxOverlay | null = null
   let ready = $state(false)
   let mapError = $state<string | null>(null)
+  /** thème du fond de carte chargé (le style se recharge quand il diffère du thème demandé) */
+  let basemapTheme: Theme = untrack(() => theme)
 
   // zone libre entre l'en-tête (haut gauche), le panneau (droite) et la frise (bas) ; sur mobile, la carte est seule
   const DESKTOP_PADDING = { top: 300, bottom: 230, left: 120, right: 440 }
@@ -65,7 +69,7 @@
       maplibregl.setWorkerUrl(maplibreWorkerUrl)
       map = new maplibregl.Map({
         container,
-        style: BASEMAP_STYLE,
+        style: BASEMAPS[basemapTheme].style,
         bounds: initialBounds,
         fitBoundsOptions: { padding: padding() },
         attributionControl: { compact: true },
@@ -76,7 +80,7 @@
       mapError = error instanceof Error ? error.message : 'WebGL indisponible'
       return
     }
-    map.on('style.load', () => map && tuneBasemap(map))
+    map.on('style.load', () => map && tuneBasemap(map, basemapTheme))
     map.on('error', (event: { error?: { message?: string } }) => {
       if (!ready) mapError = event.error?.message ?? 'Fond de carte indisponible'
     })
@@ -103,12 +107,20 @@
         pathOf,
         comets,
         colorKey: `${colorKey}|${lens}`,
+        theme,
         trailAlpha: replay ? 55 : 20,
         cometWidth: replay ? 3.5 : 2.5,
         onHaloHover: (info: PickingInfo<Halo>) => onHover(info.object ?? null, info.x, info.y),
         onHaloClick: (info: PickingInfo<Halo>) => info.object && onSelect(info.object.place.id),
       }),
     })
+  })
+
+  // changement de thème : nouveau style complet (diff: false garantit un « style.load » pour le retoucher)
+  $effect(() => {
+    if (!map || theme === basemapTheme) return
+    basemapTheme = theme
+    map.setStyle(BASEMAPS[theme].style, { diff: false })
   })
 
   $effect(() => {

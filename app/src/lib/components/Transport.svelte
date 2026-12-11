@@ -64,7 +64,7 @@
     color: var(--night);
     font-size: 11px;
     cursor: pointer;
-    box-shadow: 0 0 24px rgba(243, 231, 196, 0.35);
+    box-shadow: 0 0 24px var(--moon-glow);
   }
 
   .speeds {

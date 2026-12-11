@@ -27,6 +27,7 @@
   import type { Dataset, Journey, Range, Trip } from './lib/data/types'
   import { describeNow, filterChips, periodLabel, placeHoverLines, placeLabel } from './lib/labels'
   import { app } from './lib/state.svelte'
+  import { applyTheme, browserStorage, saveTheme } from './lib/theme'
   import { homeBounds, padBbox, tripsBounds } from './lib/viz/bounds'
   import type { Halo } from './lib/viz/layers'
   import { SILENCE_COLOR, artistColor, cachedRgb, nightDayRgb, type RGB } from './lib/viz/palette'
@@ -74,6 +75,12 @@
     }
     raf = requestAnimationFrame(tick)
     return () => cancelAnimationFrame(raf)
+  })
+
+  // thème : jetons CSS du document et choix mémorisé pour la prochaine visite
+  $effect(() => {
+    applyTheme(document, app.theme)
+    saveTheme(browserStorage(), app.theme)
   })
 
   // agrégats croisés : chaque vue ignore sa propre facette
@@ -184,6 +191,7 @@
       {vertexColor}
       flyTo={app.flyTo}
       {initialBounds}
+      theme={app.theme}
       onHover={hoverHalo}
       onSelect={(id) => app.togglePlace(id)}
     />
@@ -197,10 +205,12 @@
         kpis={summary}
         {period}
         lens={app.lens}
+        theme={app.theme}
         picked={app.picked}
         names={ds.meta.artists}
         {chips}
         onLens={(lens) => (app.lens = lens)}
+        onTheme={() => app.toggleTheme()}
         onClearChip={(facet) => (facet === 'range' ? resetView() : app.clearFilter(facet))}
         onMethod={() => (methodOpen = true)}
       />
@@ -306,7 +316,7 @@
     max-width: 560px;
     padding: 8px 8px 24px;
     pointer-events: auto;
-    background: radial-gradient(120% 120% at 0% 0%, rgba(7, 8, 15, 0.85), rgba(7, 8, 15, 0) 70%);
+    background: radial-gradient(120% 120% at 0% 0%, var(--scrim), var(--scrim-clear) 70%);
   }
 
   .rail {

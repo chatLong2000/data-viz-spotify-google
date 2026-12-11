@@ -39,7 +39,7 @@
     padding: 6px 10px;
     border: 1px solid var(--hairline);
     border-radius: var(--radius-md);
-    background: rgba(255, 255, 255, 0.02);
+    background: var(--tint);
     text-align: left;
     cursor: pointer;
     transition: border-color var(--duration-fast), background var(--duration-fast);
@@ -47,7 +47,7 @@
 
   button:hover {
     border-color: var(--hairline-strong);
-    background: rgba(255, 255, 255, 0.05);
+    background: var(--tint-strong);
   }
 
   button.active {
