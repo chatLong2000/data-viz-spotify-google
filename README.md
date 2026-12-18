@@ -14,7 +14,7 @@ Elle réunit quatre vues liées :
 
 Il faut uv et Node 20.19 ou plus récent.
 
-Les exports bruts vont dans `data/`, qui reste hors du dépôt :
+Les exports bruts vont dans `data/` à la racine, qui reste hors du dépôt :
 
 ```
 data/google/Timeline.json
